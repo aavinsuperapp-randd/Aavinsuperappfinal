@@ -9485,15 +9485,17 @@ app.get('/api/qc-agm/macs/readings', requireQcAgm, async (req, res) => {
     });
 
     const macsComparisons = Object.values(bmcMap).map(item => {
-      const spotFat = item.spot && item.spot.fat !== null && item.spot.fat !== undefined && !isNaN(parseFloat(item.spot.fat)) ? parseFloat(item.spot.fat) : null;
-      const spotSnf = item.spot && item.spot.snf !== null && item.spot.snf !== undefined && !isNaN(parseFloat(item.spot.snf)) ? parseFloat(item.spot.snf) : null;
+      const rawMacsFat = item.macs?.fat ?? item.worker?.fat;
+      const rawMacsSnf = item.macs?.snf ?? item.worker?.snf;
+      const macsFat = rawMacsFat !== null && rawMacsFat !== undefined && !isNaN(parseFloat(rawMacsFat)) ? parseFloat(rawMacsFat) : null;
+      const macsSnf = rawMacsSnf !== null && rawMacsSnf !== undefined && !isNaN(parseFloat(rawMacsSnf)) ? parseFloat(rawMacsSnf) : null;
 
       const diaryFat = item.diary && item.diary.fat !== null && item.diary.fat !== undefined && !isNaN(parseFloat(item.diary.fat)) ? parseFloat(item.diary.fat) : null;
       const diarySnf = item.diary && item.diary.snf !== null && item.diary.snf !== undefined && !isNaN(parseFloat(item.diary.snf)) ? parseFloat(item.diary.snf) : null;
 
-      // Difference = |spot analyser - qc worker value| (non-negative)
-      const fatDiff = (spotFat !== null && diaryFat !== null) ? Math.abs(parseFloat((spotFat - diaryFat).toFixed(2))) : null;
-      const snfDiff = (spotSnf !== null && diarySnf !== null) ? Math.abs(parseFloat((spotSnf - diarySnf).toFixed(2))) : null;
+      // Difference = |MACS result - Diary result| (non-negative)
+      const fatDiff = (macsFat !== null && diaryFat !== null) ? Math.abs(parseFloat((macsFat - diaryFat).toFixed(2))) : null;
+      const snfDiff = (macsSnf !== null && diarySnf !== null) ? Math.abs(parseFloat((macsSnf - diarySnf).toFixed(2))) : null;
 
       item.fat_diff = fatDiff;
       item.snf_diff = snfDiff;
@@ -9502,7 +9504,7 @@ app.get('/api/qc-agm/macs/readings', requireQcAgm, async (req, res) => {
         item.status = 'MATCHED';
       } else if (fatDiff !== null || snfDiff !== null) {
         item.status = 'MISMATCH';
-      } else if (spotFat !== null || diaryFat !== null) {
+      } else if (macsFat !== null || diaryFat !== null) {
         item.status = 'PARTIAL_DATA';
       } else {
         item.status = 'NO_DATA';
