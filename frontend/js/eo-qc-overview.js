@@ -336,14 +336,16 @@ function renderFilteredReadings() {
           ? `<div style="font-size:0.88rem; font-weight:800; color:#065F46;">${diary.quantity_liters ?? '-'} L <span style="font-size:0.75rem; color:#047857; font-weight:600;">(${diary.quantity_kg ?? '-'} KG)</span></div><div style="font-size:0.78rem; color:#059669; font-weight:700; margin-top:2px;">F: ${diaryFat !== null ? diaryFat : '-'}% | S: ${diarySnf !== null ? diarySnf : '-'}%</div>`
           : dash;
 
-        // Difference = spot analyser - qc worker value (never negative)
+        // Difference = |MACS result - Diary result| (never negative)
         let diffDisplay = dash;
-        const fatDiff = (spotFat !== null && diaryFat !== null) 
-          ? Math.abs(parseFloat((spotFat - diaryFat).toFixed(2))) 
-          : (item.fat_diff !== null && item.fat_diff !== undefined ? Math.abs(parseFloat(item.fat_diff)) : null);
-        const snfDiff = (spotSnf !== null && diarySnf !== null) 
-          ? Math.abs(parseFloat((spotSnf - diarySnf).toFixed(2))) 
-          : (item.snf_diff !== null && item.snf_diff !== undefined ? Math.abs(parseFloat(item.snf_diff)) : null);
+        const macsFatNum = (macsFat !== null && macsFat !== undefined && macsFat !== '' && !isNaN(parseFloat(macsFat))) ? parseFloat(macsFat) : null;
+        const macsSnfNum = (macsSnf !== null && macsSnf !== undefined && macsSnf !== '' && !isNaN(parseFloat(macsSnf))) ? parseFloat(macsSnf) : null;
+        const fatDiff = (macsFatNum !== null && diaryFat !== null)
+          ? Math.abs(parseFloat((macsFatNum - diaryFat).toFixed(2)))
+          : null;
+        const snfDiff = (macsSnfNum !== null && diarySnf !== null)
+          ? Math.abs(parseFloat((macsSnfNum - diarySnf).toFixed(2)))
+          : null;
 
         if (fatDiff !== null && snfDiff !== null) {
           diffDisplay = `<span style="font-size:0.8rem; background:#F1F5F9; padding:3px 8px; border-radius:4px; font-weight:600; color:#334155;">FAT: ${fatDiff}% | SNF: ${snfDiff}%</span>`;
@@ -391,12 +393,17 @@ window.openDetailModal = function(idx) {
   const diaryFat = (diary.fat !== null && diary.fat !== undefined && !isNaN(parseFloat(diary.fat))) ? parseFloat(diary.fat) : null;
   const diarySnf = (diary.snf !== null && diary.snf !== undefined && !isNaN(parseFloat(diary.snf))) ? parseFloat(diary.snf) : null;
 
-  const fatDiff = (spotFat !== null && diaryFat !== null) 
-    ? Math.abs(parseFloat((spotFat - diaryFat).toFixed(2))) 
-    : (item.fat_diff !== null && item.fat_diff !== undefined ? Math.abs(parseFloat(item.fat_diff)) : null);
-  const snfDiff = (spotSnf !== null && diarySnf !== null) 
-    ? Math.abs(parseFloat((spotSnf - diarySnf).toFixed(2))) 
-    : (item.snf_diff !== null && item.snf_diff !== undefined ? Math.abs(parseFloat(item.snf_diff)) : null);
+  const rawMacsFat = macs.fat ?? w.fat;
+  const rawMacsSnf = macs.snf ?? w.snf;
+  const macsFatNum = (rawMacsFat !== null && rawMacsFat !== undefined && rawMacsFat !== '' && !isNaN(parseFloat(rawMacsFat))) ? parseFloat(rawMacsFat) : null;
+  const macsSnfNum = (rawMacsSnf !== null && rawMacsSnf !== undefined && rawMacsSnf !== '' && !isNaN(parseFloat(rawMacsSnf))) ? parseFloat(rawMacsSnf) : null;
+
+  const fatDiff = (macsFatNum !== null && diaryFat !== null)
+    ? Math.abs(parseFloat((macsFatNum - diaryFat).toFixed(2)))
+    : null;
+  const snfDiff = (macsSnfNum !== null && diarySnf !== null)
+    ? Math.abs(parseFloat((macsSnfNum - diarySnf).toFixed(2)))
+    : null;
 
   const dateFormatted = new Date(item.reading_date || selectedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -462,10 +469,10 @@ window.openDetailModal = function(idx) {
       </div>
     </div>
 
-    <!-- Comparison (Spot Analyser - QC Worker) -->
+    <!-- Comparison (MACS Result - Diary Result) -->
     <div style="margin-bottom:16px;">
       <div style="font-size:0.8rem; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:8px;">
-        📊 COMPARISON DIFFERENCES (SPOT ANALYSER - QC WORKER)
+        📊 COMPARISON DIFFERENCES (MACS RESULT - DIARY RESULT)
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
         <div style="background:#F8FAFC; padding:10px; border-radius:8px; border:1px solid #E2E8F0;">

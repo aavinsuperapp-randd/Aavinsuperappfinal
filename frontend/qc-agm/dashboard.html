@@ -9,6 +9,9 @@
   <link rel="stylesheet" href="../css/worker.css">
   <link rel="stylesheet" href="../css/qc.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
 
@@ -111,9 +114,13 @@
 
           <!-- Table 1: Matched MACS BMCs Table -->
           <div class="qc-section" style="margin-bottom:28px;">
-            <div class="qc-section-header">
+            <div class="qc-section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
               <div class="qc-section-title">
                 <span>📋</span> Matched MACS Readings & Cross-Comparison
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="btn-download-macs-pdf" onclick="exportMacsReadingsPdf()" class="btn-qc" style="padding:7px 14px; font-weight:700; font-size:0.8rem; border-radius:8px; cursor:pointer; background:linear-gradient(135deg, #EF4444, #DC2626); color:#FFFFFF; border:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(239,68,68,0.22);">📄 Download PDF</button>
+                <button type="button" id="btn-download-macs-excel" onclick="exportMacsReadingsExcel()" class="btn-qc" style="padding:7px 14px; font-weight:700; font-size:0.8rem; border-radius:8px; cursor:pointer; background:linear-gradient(135deg, #10B981, #059669); color:#FFFFFF; border:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(16,185,129,0.22);">📊 Download Excel</button>
               </div>
             </div>
 
@@ -147,5 +154,6 @@
   <script src="../js/auth.js"></script>
   <script src="../js/qc-agm-api.js"></script>
   <script src="../js/qc-agm-dashboard.js"></script>
+  <script src="../js/qc-macs-export.js"></script>
 </body>
 </html>
